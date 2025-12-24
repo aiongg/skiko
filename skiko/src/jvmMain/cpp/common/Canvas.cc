@@ -4,8 +4,13 @@
 #include "SkRRect.h"
 #include "SkTextBlob.h"
 #include "SkVertices.h"
+#include "SkMesh.h"
+#include "SkBlender.h"
 #include "hb.h"
 #include "interop.hh"
+
+class MeshWrapper;
+extern SkMesh MeshWrapper_makeSkMesh(MeshWrapper* wrapper);
 
 static void deleteCanvas(SkCanvas* canvas) {
     // std::cout << "Deleting [SkCanvas " << canvas << "]" << std::endl;
@@ -366,4 +371,23 @@ extern "C" JNIEXPORT void JNICALL Java_org_jetbrains_skia_CanvasKt__1nRestore(JN
 
 extern "C" JNIEXPORT void JNICALL Java_org_jetbrains_skia_CanvasKt__1nRestoreToCount(JNIEnv* env, jclass jclass, jlong ptr, jint saveCount) {
     reinterpret_cast<SkCanvas*>(static_cast<uintptr_t>(ptr))->restoreToCount(saveCount);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_org_jetbrains_skia_CanvasKt__1nDrawMesh(
+    JNIEnv* env, jclass jclass, jlong ptr, jlong meshPtr, jint blendMode, jlong paintPtr) {
+
+    SkCanvas* canvas = reinterpret_cast<SkCanvas*>(static_cast<uintptr_t>(ptr));
+    MeshWrapper* meshWrapper = reinterpret_cast<MeshWrapper*>(static_cast<uintptr_t>(meshPtr));
+    SkPaint* paint = reinterpret_cast<SkPaint*>(static_cast<uintptr_t>(paintPtr));
+
+    // Create a blender from the blend mode
+    sk_sp<SkBlender> blender = SkBlender::Mode(static_cast<SkBlendMode>(blendMode));
+
+    SkMesh mesh = MeshWrapper_makeSkMesh(meshWrapper);
+
+    if (!mesh.isValid()) {
+        return;
+    }
+
+    canvas->drawMesh(mesh, blender, *paint);
 }

@@ -815,6 +815,42 @@ open class Canvas internal constructor(ptr: NativePointer, managed: Boolean, int
     }
 
     /**
+     * Draws a custom mesh with vertex and fragment shaders.
+     *
+     * The mesh is drawn using the shaders defined in its [MeshSpecification].
+     * The fragment shader produces a color which is then combined with the paint
+     * color using the specified blend mode.
+     *
+     * @param mesh The mesh to draw
+     * @param blendMode How to blend the mesh's fragment shader output with the paint color
+     * @param paint Paint containing color and other drawing properties
+     * @return this
+     *
+     * @see Mesh
+     * @see MeshSpecification
+     */
+    fun drawMesh(
+        mesh: Mesh,
+        blendMode: BlendMode,
+        paint: Paint
+    ): Canvas {
+        Stats.onNativeCall()
+        try {
+            _nDrawMesh(
+                _ptr,
+                getPtr(mesh),
+                blendMode.ordinal,
+                getPtr(paint)
+            )
+        } finally {
+            reachabilityBarrier(this)
+            reachabilityBarrier(mesh)
+            reachabilityBarrier(paint)
+        }
+        return this
+    }
+
+    /**
      *
      * Draws a Coons patch: the interpolation of four cubics with shared corners,
      * associating a color, and optionally a texture SkPoint, with each corner.
@@ -1567,6 +1603,8 @@ private external fun _nDrawVertices(
     paintPtr: NativePointer
 )
 
+@ExternalSymbolName("org_jetbrains_skia_Canvas__1nDrawMesh")
+private external fun _nDrawMesh(ptr: NativePointer, meshPtr: NativePointer, blendMode: Int, paintPtr: NativePointer)
 
 @ExternalSymbolName("org_jetbrains_skia_Canvas__1nDrawPatch")
 private external fun _nDrawPatch(

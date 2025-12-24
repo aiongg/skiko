@@ -3,8 +3,13 @@
 #include "SkRRect.h"
 #include "SkTextBlob.h"
 #include "SkVertices.h"
+#include "SkMesh.h"
+#include "SkBlender.h"
 #include "hb.h"
 #include "common.h"
+
+class MeshWrapper;
+extern SkMesh MeshWrapper_makeSkMesh(MeshWrapper* wrapper);
 
 static void deleteCanvas(SkCanvas* canvas) {
     // std::cout << "Deleting [SkCanvas " << canvas << "]" << std::endl;
@@ -361,4 +366,19 @@ SKIKO_EXPORT void org_jetbrains_skia_Canvas__1nRestore(KNativePointer ptr) {
 
 SKIKO_EXPORT void org_jetbrains_skia_Canvas__1nRestoreToCount(KNativePointer ptr, KInt saveCount) {
     reinterpret_cast<SkCanvas*>((ptr))->restoreToCount(saveCount);
+}
+
+SKIKO_EXPORT void org_jetbrains_skia_Canvas__1nDrawMesh
+  (KNativePointer ptr, KNativePointer meshPtr, KInt blendMode, KNativePointer paintPtr) {
+    SkCanvas* canvas         = reinterpret_cast<SkCanvas*>(ptr);
+    MeshWrapper* meshWrapper = reinterpret_cast<MeshWrapper*>(meshPtr);
+    SkPaint* paint           = reinterpret_cast<SkPaint*>(paintPtr);
+    sk_sp<SkBlender> blender = SkBlender::Mode(static_cast<SkBlendMode>(blendMode));
+    SkMesh mesh              = MeshWrapper_makeSkMesh(meshWrapper);
+
+    if (!mesh.isValid()) {
+        return;
+    }
+
+    canvas->drawMesh(mesh, blender, *paint);
 }
