@@ -1,6 +1,7 @@
 package org.jetbrains.skiko
 
 import android.content.Context
+import android.graphics.PixelFormat
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.widget.LinearLayout
@@ -22,7 +23,9 @@ class SkikoSurfaceView(context: Context, val layer: SkiaLayer) : GLSurfaceView(c
     init {
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        setEGLConfigChooser (8, 8, 8, 0, 24, 8)
+        setEGLConfigChooser(8, 8, 8, 8, 24, 8)
+        holder.setFormat(PixelFormat.TRANSLUCENT)
+        setZOrderOnTop(true)
         setEGLContextClientVersion(2)
         setRenderer(renderer)
         setRenderMode(RENDERMODE_WHEN_DIRTY)
@@ -100,7 +103,7 @@ private class SkikoSurfaceRender(private val layer: SkiaLayer, private val manag
     // This method is called from GL rendering thread, it shall render Skia picture.
     override fun onDrawFrame(gl: GL10?) {
         lockPicture {
-            canvas?.clear(-1)
+            canvas?.clear(0)
             canvas?.drawPicture(it.instance)
             Unit
         }
